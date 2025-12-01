@@ -1,0 +1,5 @@
+{
+  "name": "GST Rate Finder",
+  "description": "A smart GST rate finder that uses AI to discover HSN codes and caches results locally for future lookups.",
+  "requestFramePermissions": []
+}
