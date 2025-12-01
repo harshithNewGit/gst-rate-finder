@@ -8,6 +8,14 @@ import DatabaseTable from './components/DatabaseTable';
 import SettingsModal from './components/SettingsModal';
 
 const App: React.FC = () => {
+  const normalizeSearchTerm = (value: string) => {
+    return value
+      .split(/\s{2,}/)
+      .map(part => part.trim())
+      .filter(Boolean)
+      .join('; ');
+  };
+
   const [searchTerm, setSearchTerm] = useState('');
   const [records, setRecords] = useState<GSTRecord[]>([]);
   const [currentResult, setCurrentResult] = useState<GSTRecord | null>(null);
@@ -47,32 +55,36 @@ const App: React.FC = () => {
   };
 
   const performSearch = async (term: string) => {
-    if (!term.trim()) return;
+    const trimmed = term.trim();
+    if (!trimmed) return;
+
+    const normalized = normalizeSearchTerm(trimmed);
+    setSearchTerm(normalized);
     
     setStatus('LOADING');
     setErrorMsg(null);
     setCurrentResult(null);
 
-    // 1. Check Local Database (Lazy Loading Pattern)
-    const localMatch = storageService.findRecord(term.trim());
+    // 1. Check Postgres (gst_records / gst_related_possibilities) and local cache
+    const cached = await storageService.fetchRecord(normalized);
 
-    if (localMatch) {
-      // Simulation of async fetch for UX
+    if (cached) {
       setTimeout(() => {
-        const result: GSTRecord = { ...localMatch, source: 'DATABASE', timestamp: Date.now() };
+        const result: GSTRecord = { ...cached, source: 'DATABASE', timestamp: Date.now() };
         setCurrentResult(result);
         setStatus('SUCCESS');
       }, 400);
       return;
     }
 
+
     // 2. Cache Miss - Query AI
     try {
-      const aiData = await geminiService.fetchGSTInfo(apiKey, term.trim());
+      const aiData = await geminiService.fetchGSTInfo(apiKey, normalized);
       
       const newRecord: GSTRecord = {
         id: crypto.randomUUID(),
-        term: term.trim(),
+        term: normalized,
         hsn: aiData.hsn,
         rate: aiData.rate,
         description: aiData.description,
@@ -83,6 +95,7 @@ const App: React.FC = () => {
         // Metadata
         certaintyScore: aiData.certaintyScore,
         sourceCitation: aiData.sourceCitation,
+        sourceUrl: aiData.sourceUrl,
         effectiveDate: aiData.effectiveDate,
 
         // Ambiguity & Variants
@@ -112,8 +125,8 @@ const App: React.FC = () => {
   };
 
   const handleRefine = (refinement: string) => {
-    // Append refinement to the current search term
-    const newTerm = `${searchTerm} ${refinement}`;
+    // Append refinement to the current search term with a double-space boundary
+    const newTerm = `${searchTerm}  ${refinement}`;
     setSearchTerm(newTerm);
     performSearch(newTerm);
   };

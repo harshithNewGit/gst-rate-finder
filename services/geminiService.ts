@@ -26,6 +26,7 @@ export const fetchGSTInfo = async (apiKey: string, product: string): Promise<Gem
        - precise 'hsn' and 'rate'.
        - 'certaintyScore': 0-100 based on how clear the classification is in GST law.
        - 'sourceCitation': Cite the Notification No. or Chapter Note (e.g., "Notification No. 1/2017-Central Tax (Rate)").
+       - 'sourceUrl': A single authoritative URL to the official notification or statute (e.g. CBIC / GST portal / government PDF). It must be a valid HTTPS URL.
        - 'effectiveDate': The date or year this rate became effective.
        - 'relatedPossibilities': If there are edge cases (e.g., different rate for > Rs. 1000), list them here.
 
@@ -52,6 +53,7 @@ export const fetchGSTInfo = async (apiKey: string, product: string): Promise<Gem
             
             certaintyScore: { type: Type.NUMBER, description: "Confidence score 0-100" },
             sourceCitation: { type: Type.STRING, description: "Official notification/circular reference" },
+            sourceUrl: { type: Type.STRING, description: "Authoritative URL to official notification or law" },
             effectiveDate: { type: Type.STRING, description: "Effective date of rate" },
 
             isAmbiguous: { type: Type.BOOLEAN, description: "Is the search term too broad?" },

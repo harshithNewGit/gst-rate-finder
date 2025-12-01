@@ -18,6 +18,7 @@ export interface GSTRecord {
   // Confidence & Metadata
   certaintyScore?: number; // 0-100
   sourceCitation?: string;
+  sourceUrl?: string;
   effectiveDate?: string;
 
   // Ambiguity Logic
@@ -37,6 +38,7 @@ export interface GeminiResponse {
   
   certaintyScore: number;
   sourceCitation: string;
+  sourceUrl?: string;
   effectiveDate: string;
 
   isAmbiguous: boolean;

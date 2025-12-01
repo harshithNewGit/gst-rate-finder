@@ -45,13 +45,18 @@ CREATE TABLE IF NOT EXISTS gst_records (
 -- Related possibilities (alternative classifications)
 CREATE TABLE IF NOT EXISTS gst_related_possibilities (
   id BIGSERIAL PRIMARY KEY,
-  gst_record_id UUID NOT NULL REFERENCES gst_records(id) ON DELETE CASCADE,
+  gst_record_id UUID REFERENCES gst_records(id) ON DELETE CASCADE,
 
-  name TEXT NOT NULL,
-  hsn VARCHAR(50) NOT NULL,
-  rate VARCHAR(50) NOT NULL,
-  certainty_score NUMERIC(5,2)
+  name TEXT,
+  hsn VARCHAR(50),
+  rate VARCHAR(50),
+  certainty_score NUMERIC(5,2),
+
+  term TEXT,
+  clarifying_question TEXT,
+  options TEXT[]
 );
+
 
 -- Helpful indexes for querying
 CREATE INDEX IF NOT EXISTS idx_gst_records_term_ci

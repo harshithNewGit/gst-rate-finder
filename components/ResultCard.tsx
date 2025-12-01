@@ -158,7 +158,18 @@ const ResultCard: React.FC<ResultCardProps> = ({ record, status, errorMsg, onRef
             {record.sourceCitation && (
               <div className="mt-4 pt-3 border-t border-gray-200 flex items-start gap-2 text-xs text-acutant-red font-semibold">
                 <FileText className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                <span>Source: {record.sourceCitation}</span>
+                {record.sourceUrl ? (
+                  <a
+                    href={record.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2 hover:text-[#8b1c18]"
+                  >
+                    Source: {record.sourceCitation}
+                  </a>
+                ) : (
+                  <span>Source: {record.sourceCitation}</span>
+                )}
               </div>
             )}
           </div>
